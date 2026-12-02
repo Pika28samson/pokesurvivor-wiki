@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advent Calendar 2026 – PokéSurvivor Wiki</title>
+  <link rel="stylesheet" href="wiki.css">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="guide-tools.css">
+  <script src="site-search.js" defer></script>
+  <script src="site-nav.js" defer></script>
+  <script src="mobile-ui.js" defer></script>
+  <link rel="stylesheet" href="seasonal-catalogue.css">
+  <script src="advent-data.js" defer></script>
+  <script src="cosmetic-gallery.js" defer></script>
+  <script src="advent.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="nav" aria-label="Main navigation"><a href="index.html"><img class="wiki-logo" src="icons/icon-192.png" alt="" width="28" height="28">PokéSurvivor Wiki</a><details class="nav-group"><summary>Reference</summary><div class="nav-menu"><a href="pokemon.html">Pokémon</a><a href="moves.html">Moves</a><a href="abilities.html">Abilities</a><a href="items.html">Items &amp; orbs</a><a href="events.html">Limited-time events</a></div></details><details class="nav-group"><summary>Tools</summary><div class="nav-menu"><a href="tm-finder.html">TM finder</a><a href="gacha.html">Gacha calculation</a><a href="simulation.html">Build simulation</a></div></details><details class="nav-group"><summary>Mechanics</summary><div class="nav-menu"><a href="mechanics.html">Game mechanics</a><a href="mechanics.html#pokemon-tiers">Ranking rules</a><a href="wiki.html">Wiki overview</a></div></details></nav><form class="global-search" action="search.html" role="search"><label for="global-query">Search the wiki</label><div class="global-search-row"><input id="global-query" name="q" type="search" autocomplete="off" placeholder="Pokémon, moves, abilities, mechanics…" aria-controls="global-results"><button type="submit">Search</button></div><div id="global-results" class="global-results" aria-label="Search suggestions" hidden></div></form></header>
+<main>
+  <section class="panel advent-hero">
+    <p class="eyebrow">1–24 December 2026</p>
+    <h1>Advent Calendar</h1>
+    <p>Delibird brings a gift each day. Open it from the main menu to claim tickets, PokéCoins, Ice-type Pokémon or Christmas cosmetics.</p>
+    <p id="advent-status" class="pill">Daily gifts · Europe/Madrid</p>
+    <nav class="index-links" aria-label="Advent guide">
+      <a href="#calendar">Daily boxes</a><a href="#rewards">Rewards</a><a href="#odds">Reward odds</a>
+      <a href="#skins">Christmas skins</a><a href="#claim">How to claim</a>
+    </nav>
+  </section>
+
+  <section class="panel" id="calendar">
+    <h2>Daily boxes</h2>
+    <p>These are the starting rarities. A box can upgrade as you open it. The day changes at midnight in mainland Spain (11 pm UK time the previous evening).</p>
+    <ol class="advent-grid" aria-label="December box rarities">
+      <li data-rarity="common"><strong>1 Dec</strong><span>Common</span></li>
+      <li data-rarity="common"><strong>2 Dec</strong><span>Common</span></li>
+      <li data-rarity="uncommon"><strong>3 Dec</strong><span>Uncommon</span></li>
+      <li data-rarity="common"><strong>4 Dec</strong><span>Common</span></li>
+      <li data-rarity="rare"><strong>5 Dec</strong><span>Rare</span></li>
+      <li data-rarity="epic"><strong>6 Dec</strong><span>Epic</span></li>
+      <li data-rarity="common"><strong>7 Dec</strong><span>Common</span></li>
+      <li data-rarity="uncommon"><strong>8 Dec</strong><span>Uncommon</span></li>
+      <li data-rarity="rare"><strong>9 Dec</strong><span>Rare</span></li>
+      <li data-rarity="common"><strong>10 Dec</strong><span>Common</span></li>
+      <li data-rarity="uncommon"><strong>11 Dec</strong><span>Uncommon</span></li>
+      <li data-rarity="rare"><strong>12 Dec</strong><span>Rare</span></li>
+      <li data-rarity="epic"><strong>13 Dec</strong><span>Epic</span></li>
+      <li data-rarity="uncommon"><strong>14 Dec</strong><span>Uncommon</span></li>
+      <li data-rarity="legendary"><strong>15 Dec</strong><span>Legendary</span></li>
+      <li data-rarity="common"><strong>16 Dec</strong><span>Common</span></li>
+      <li data-rarity="rare"><strong>17 Dec</strong><span>Rare</span></li>
+      <li data-rarity="uncommon"><strong>18 Dec</strong><span>Uncommon</span></li>
+      <li data-rarity="epic"><strong>19 Dec</strong><span>Epic</span></li>
+      <li data-rarity="rare"><strong>20 Dec</strong><span>Rare</span></li>
+      <li data-rarity="legendary"><strong>21 Dec</strong><span>Legendary</span></li>
+      <li data-rarity="uncommon"><strong>22 Dec</strong><span>Uncommon</span></li>
+      <li data-rarity="epic"><strong>23 Dec</strong><span>Epic</span></li>
+      <li data-rarity="legendary"><strong>24 Dec</strong><span>Legendary</span></li>
+    </ol>
+  </section>
+
+  <section class="panel" id="rewards">
+    <h2>What you can get</h2>
+    <ul>
+      <li>Tickets, PokéCoins and Ice-type Pokémon. Legendary boxes give shiny Ice-type Pokémon.</li>
+      <li>Epic boxes can award the Glacial Frame.</li>
+      <li>There are six Christmas skins. A legendary box guarantees a Christmas skin, subject to the duplicate reward rule.</li>
+      <li>If you already own the reward rolled, the game picks something you do not own.</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="odds">
+    <h2>Reward odds by rarity</h2>
+    <p>These numbers come from the local Advent preview in game build 685936d8b4. The game server rolls live account rewards. Its exact odds are unverified.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Preview odds after any rarity upgrade. The bonus skin rolls separately from the main reward.</caption>
+        <thead>
+          <tr><th scope="col">Final rarity</th><th scope="col">PokéCoins</th><th scope="col">Tickets</th><th scope="col">×10 tickets</th><th scope="col">Ice-type Pokémon</th><th scope="col">Glacial Frame</th><th scope="col">Bonus skin</th></tr>
+        </thead>
+        <tbody id="advent-odds"></tbody>
+      </table>
+    </div>
+    <p id="advent-upgrade"></p>
+  </section>
+
+  <section class="panel" id="skins">
+    <h2>Christmas skins</h2>
+    <div class="cosmetic-grid" id="advent-skin-gallery"></div>
+    <h3>Hidden main-menu skin</h3>
+    <div class="cosmetic-grid" id="advent-menu-skin"></div>
+    <p class="source"><a href="https://pokesurvivor.com/comunidad/#/hilo/5267?post=41371">Forest Guardian unlock report</a> · <a href="cosmetics.html?q=Christmas&amp;kind=Trail">Christmas-themed shop trails</a></p>
+  </section>
+
+  <section class="panel" id="claim">
+    <h2>How to claim a gift</h2>
+    <ol>
+      <li>Log in to your PokéSurvivor account.</li>
+      <li>Choose <strong>Advent Calendar</strong> from the main menu.</li>
+      <li>Open the day's box. Rewards go directly to your save.</li>
+    </ol>
+    <p>Missed boxes freeze. The official notes make an exception for 1 and 2 December, whose boxes can be opened later.</p>
+    <p class="source"><a href="https://pokesurvivor.com/en/news/">Official Advent patch notes</a> · <a href="https://pokesurvivor.com/en/">In-game calendar</a></p>
+  </section>
+</main>
+</body>
+</html>

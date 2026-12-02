@@ -1,0 +1,48 @@
+/* Homepage, Run Guide and utility pages. */
+.wiki-index h1,.guide-page h1{margin:8px 0 20px}
+.wiki-index section{margin:25px 0}
+.wiki-index section h2{margin:0 0 9px}
+.index-primary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.index-primary .card{margin:0;border-top:3px solid var(--mint)}
+.index-primary h2{margin:0;font-size:21px}
+.index-primary p{margin:7px 0 0}
+.index-links{display:flex;flex-wrap:wrap;gap:8px}
+.index-links a{display:inline-flex;align-items:center;min-height:42px;padding:6px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-decoration:none}
+.index-links a:hover{border-color:var(--mint)}
+.guide-page .panel > h2{margin-top:0}
+.run-timeline{list-style:none;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.run-timeline li{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:16px;padding:13px 17px}
+.run-timeline li+li{border-top:1px solid var(--line)}
+.run-time{color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums}
+.run-timeline h3,.run-timeline p{margin:0}
+.run-timeline h3 a{text-decoration:none}
+.version-list dt{font-weight:700;margin-top:12px}
+.version-list dd{margin:4px 0;color:var(--muted)}
+.tool-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.check-fields,.collection-pages{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0}
+.check-fields label{display:inline-flex;align-items:center;gap:7px}
+.tool-table{margin:12px 0}
+.tool-table th,.tool-table td{white-space:normal;min-width:72px}
+.tools-page input[type=checkbox]{display:inline-block;width:18px;min-height:18px;margin:0;accent-color:var(--mint)}
+.collection-pages button:disabled{opacity:.48;cursor:default}
+.collection-rows th:nth-child(n+3),.collection-rows td:nth-child(n+3){text-align:center}
+.reference-version{margin:0 0 12px}
+.shop-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px}
+.shop-controls label{display:grid;gap:4px;min-width:0}
+.shop-controls input{width:100%}
+.shop-controls button:disabled{opacity:.48;cursor:default}
+.shop-stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;padding:0;list-style:none}
+.shop-stock li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:8px}
+.shop-stock li.shop-match{border-color:var(--mint)}
+.shop-stock span{color:var(--muted);white-space:nowrap}
+@media(max-width:650px){
+ .index-primary{grid-template-columns:1fr;gap:8px}
+ .index-primary .card{border-top:1px solid var(--line);border-left:3px solid var(--mint)}
+ .index-primary h2{font-size:17px}
+ .run-timeline li{grid-template-columns:minmax(70px,95px) 1fr;gap:10px;padding:11px}
+ .tool-table th,.tool-table td{padding:8px;min-width:54px;line-height:1.35}
+ .tool-table td{overflow-wrap:anywhere}
+}
+@media(max-width:650px){
+ .wiki-index>.global-search{margin:0 0 18px}
+}

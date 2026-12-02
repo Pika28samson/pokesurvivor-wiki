@@ -15,6 +15,11 @@ function build(upstream=path.resolve(__dirname,'..'),destination=__dirname){
  if(start<0||end<0)throw Error('Cannot locate mechanics catalogue for search.');vm.runInContext(ui.slice(start,end).replace('const articles=','window._mechanics='),c);
  for(const [id,title,body] of c._mechanics)add('mechanic',title,'mechanics.html#'+id,body);
  for(const match of ui.matchAll(/articles\.unshift\(\['([^']+)','([^']+)'/g))add('mechanic',match[2],'mechanics.html#'+match[1],match[1]==='typing-score'?'Damage score DPS benchmark typing coefficient effectiveness spawns':'Damage health speed overall tiers ranking assumptions');
+ for(const file of ['advent-data.js','trails-data.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c,{filename:file});
+ add('event','Advent Calendar','advent.html','Daily Delibird gifts, box rarity odds and Christmas skins','Christmas December seasonal');
+ add('costume','Cosmetics','cosmetics.html','Pokémon skin and movement trail gallery','skins trails Wardrobe Kecleon');
+ for(const skin of c.WikiAdvent.skins)add('costume',skin.name,'cosmetics.html#skin-'+skin.id,skin.advent?'Christmas skin from Advent Calendar boxes':skin.unlock || 'Kecleon weekly skin rotation','skin cosmetics '+skin.dex);
+ for(const trail of c.WikiTrails)add('costume',trail.name,'cosmetics.html#trail-'+trail.id,trail.price===null?'Team Rocket Casino slots jackpot':'Kecleon weekly trail rotation','trail cosmetics '+trail.id+(['gift','snow','frost'].includes(trail.id)?' Christmas winter':''));
  for(const event of require('./events-data.js').events)add('event',event.name,event.url,event.summary,'Halloween candy costumes Gengar dates shop gacha odds');
  for(const costume of require('./events-data.js').costumes)add('costume',costume.name,'pokemon-detail.html?dex='+costume.dex+'#costumes',costume.obtainable?'300 Halloween Candy in Kecleon shop; permanent costume.':'Halloween NPC shopkeeper appearance; not obtainable.','Halloween witch skin '+costume.dex);
  add('tool','Gacha probability calculator','gacha.html','Gacha tickets pity ten-pull guarantee shiny chance banner');add('tool','TM partner finder','tm-finder.html','Kecleon shop date partner teaching TMs');add('tool','Build simulation','simulation.html','Save compare builds moving swarm DPS damage');
