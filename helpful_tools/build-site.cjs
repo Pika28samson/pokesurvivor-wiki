@@ -1,10 +1,29 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const repo=path.resolve(__dirname,'..'),upstream=path.resolve(repo,process.argv[2]||'.'),out=process.argv[3]?path.resolve(process.argv[3]):path.join(repo,'_site');
+const repo=path.resolve(__dirname,'..');
+const repositoryOnly=process.argv[2]==='--repository-only';
+const upstream=repositoryOnly?repo:path.resolve(repo,process.argv[2]||'.');
+const out=process.argv[3]?path.resolve(process.argv[3]):path.join(repo,'_site');
 if(fs.existsSync(out))throw Error('_site already exists; use a fresh build directory.');
 fs.mkdirSync(out);
-for(const dir of ['js','assets'])fs.cpSync(path.join(upstream,dir),path.join(out,dir),{recursive:true});
+if(repositoryOnly){
+ const sprite='assets/pokemon/25/Walk.png';
+ fs.mkdirSync(path.dirname(path.join(out,sprite)),{recursive:true});
+ fs.copyFileSync(path.join(repo,sprite),path.join(out,sprite));
+}else{
+ for(const dir of ['js','assets'])fs.cpSync(path.join(upstream,dir),path.join(out,dir),{recursive:true});
+}
 fs.cpSync(__dirname,path.join(out,'helpful_tools'),{recursive:true,filter:s=>!['hosting','swarm_simulator'].includes(path.basename(s))});
+if(repositoryOnly){
+ // Game logic stays in the wiki's pinned reference files. Only sprite images
+ // are loaded by visitors from the game's public asset host.
+ const portraits=['wiki-data.js','events.js','finder-ui.js','game-reference/js/core/sprites.js'];
+ for(const name of portraits){
+  const file=path.join(out,'helpful_tools',name);
+  const src=fs.readFileSync(file,'utf8');
+  fs.writeFileSync(file,src.replace(/(?:\.\.\/)?assets\/pokemon\//g,'https://pokesurvivor.com/assets/pokemon/'));
+ }
+}
 require('./navigation.cjs').apply(path.join(out,'helpful_tools'));
 require('./build-reference-data.cjs').build(upstream,path.join(out,'helpful_tools'));
 fs.mkdirSync(path.join(out,'helpful_tools/swarm_simulator/results'),{recursive:true});
