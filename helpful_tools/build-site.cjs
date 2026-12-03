@@ -19,7 +19,13 @@ const poses=path.join(repo,'assets','pose-packs');
 for(const pack of fs.readdirSync(poses).filter(file=>/^part-\d+\.tar\.gz$/.test(file)).sort()){
  execFileSync('tar',['-xzf',path.join(poses,pack),'-C',out]);
 }
-fs.cpSync(__dirname,path.join(out,'helpful_tools'),{recursive:true,filter:s=>!['hosting','swarm_simulator'].includes(path.basename(s))});
+const wiki=path.join(out,'helpful_tools');
+const release=path.join(repo,'assets','wiki-release');
+const packs=fs.readdirSync(release).filter(file=>/^part-\d{2}$/.test(file)).sort();
+if(!packs.length)throw Error('Missing wiki release.');
+const archive=Buffer.concat(packs.map(file=>fs.readFileSync(path.join(release,file))));
+fs.mkdirSync(wiki);
+execFileSync('tar',['-xzf','-','-C',wiki],{input:archive});
 if(repositoryOnly){
  // Full sprite sheets come from the game's public asset host.
  // The wiki publishes the standalone default poses unpacked above.
@@ -30,10 +36,8 @@ if(repositoryOnly){
   fs.writeFileSync(file,src.replace(/(?:\.\.\/)?assets\/pokemon\//g,'https://pokesurvivor.com/assets/pokemon/'));
  }
 }
-require('./navigation.cjs').apply(path.join(out,'helpful_tools'));
-require('./build-reference-data.cjs').build(upstream,path.join(out,'helpful_tools'));
-fs.mkdirSync(path.join(out,'helpful_tools/swarm_simulator/results'),{recursive:true});
-for(const file of ['move-dps.csv','move-dps.json'])fs.copyFileSync(path.join(__dirname,'swarm_simulator/results',file),path.join(out,'helpful_tools/swarm_simulator/results',file));
+require(path.join(wiki,'navigation.cjs')).apply(wiki);
+require(path.join(wiki,'build-reference-data.cjs')).build(upstream,wiki);
 for(const file of ['LICENSE','LICENSE-NONCOMMERCIAL.md','CREDITS.md'])fs.copyFileSync(path.join(upstream,file),path.join(out,file));
 fs.writeFileSync(path.join(out,'.nojekyll'),'');
 fs.writeFileSync(path.join(out,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pok\u00e9Survivor Wiki</title><meta http-equiv="refresh" content="0;url=helpful_tools/"></head><body><a href="helpful_tools/">Open Pok\u00e9Survivor Wiki</a></body></html>');
