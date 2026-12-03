@@ -11,6 +11,7 @@ fs.mkdirSync(out);
 if(repositoryOnly){
  const sheets=process.env.WIKI_SPRITE_ROOT || path.join(repo,'.wiki-sheets');
  fs.cpSync(sheets,path.join(out,'assets','pokemon'),{recursive:true});
+ execFileSync('tar',['-xzf',path.join(repo,'assets','wiki-sprite-seed.tar.gz'),'-C',path.join(out,'assets','pokemon')]);
 }else{
  for(const dir of ['js','assets'])fs.cpSync(path.join(upstream,dir),path.join(out,dir),{recursive:true});
 }

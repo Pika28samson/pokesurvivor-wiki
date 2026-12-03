@@ -9,7 +9,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -24,9 +24,10 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .wiki-sheets
-          key: wiki-sheets-${{ hashFiles('helpful_tools/sprite-sheet-folders.txt', 'helpful_tools/restore-sprite-sheets.cjs') }}
+          key: wiki-sheets-${{ hashFiles('helpful_tools/sprite-sheet-folders.txt') }}-${{ github.run_id }}
+          restore-keys: wiki-sheets-${{ hashFiles('helpful_tools/sprite-sheet-folders.txt') }}-
       - name: Restore original sprite sheets
-        run: node helpful_tools/restore-sprite-sheets.cjs
+        run: node helpful_tools/restore-sprite-sheets.cjs .wiki-sheets 150000
       - name: Build wiki and check links
         run: node helpful_tools/build-site.cjs --repository-only
       - uses: actions/configure-pages@v5

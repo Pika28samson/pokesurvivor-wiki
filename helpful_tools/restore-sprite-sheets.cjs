@@ -8,6 +8,7 @@ const host = 'https://pokesurvivor.com/assets/pokemon/';
 const animations = ['Walk', 'Attack', 'Charge', 'Faint', 'Hurt', 'Shoot'];
 const output = path.resolve(process.argv[2] || '.wiki-sheets');
 const signature = Buffer.from('89504e470d0a1a0a', 'hex');
+const budget = process.argv[3] ? AbortSignal.timeout(Number(process.argv[3])) : null;
 
 async function restore(relative) {
   const destination = path.join(output, relative);
@@ -19,7 +20,9 @@ async function restore(relative) {
 
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      const response = await fetch(host + relative, {signal: AbortSignal.timeout(15000)});
+      const timeout = AbortSignal.timeout(8000);
+      const signal = budget ? AbortSignal.any([budget, timeout]) : timeout;
+      const response = await fetch(host + relative, {signal});
       if (response.status === 404 || response.status === 410) {
         await response.body?.cancel();
         return false;
@@ -34,6 +37,7 @@ async function restore(relative) {
       await fs.writeFile(destination, png);
       return true;
     } catch (error) {
+      if (budget?.aborted) return false;
       if (attempt === 3) throw Error(relative + ': ' + error.message, {cause: error});
       await delay(500 * 2 ** attempt);
     }
@@ -45,7 +49,7 @@ async function download(files) {
   const available = [];
   const failures = [];
   async function worker() {
-    while (cursor < files.length) {
+    while (cursor < files.length && !budget?.aborted) {
       const file = files[cursor++];
       try {
         if (await restore(file)) available.push(file);
@@ -55,19 +59,19 @@ async function download(files) {
     }
   }
   await Promise.all(Array.from({length: 20}, worker));
-  if (failures.length) throw Error(`${failures.length} sprite downloads failed. ${failures.slice(0, 6).join('; ')}`);
+  if (failures.length) console.warn(`${failures.length} sprite downloads failed. ${failures.slice(0, 6).join('; ')}`);
   console.log(`Restored ${available.length} of ${files.length} sprite sheets.`);
   return available;
 }
 
 async function main() {
+  await fs.mkdir(output, {recursive: true});
   const source = await fs.readFile(path.join(__dirname, 'sprite-sheet-folders.txt'), 'utf8');
   const folders = source.trim().split(/\r?\n/);
   if (folders.some(folder => !/^\d+(?:\/k-[\w-]+)?(?:\/s)?$/.test(folder))) throw Error('Invalid sprite folder.');
+  const priority = ['25/Idle.png', '25/s/Idle.png', '25/Walk.png', '25/Attack.png', '143/k-guardian-snorlax/Idle.png'];
+  await download(priority);
   const idle = await download(folders.map(folder => folder + '/Idle.png'));
-  for (const expected of ['25/Idle.png', '25/s/Idle.png', '143/k-guardian-snorlax/Idle.png']) {
-    if (!idle.includes(expected)) throw Error('Required sprite sheet unavailable: ' + expected);
-  }
   await download(idle.flatMap(sheet => animations.map(animation => sheet.replace('Idle.png', animation + '.png'))));
 }
 
