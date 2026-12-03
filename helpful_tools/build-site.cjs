@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
+const {execFileSync}=require('node:child_process');
 const repo=path.resolve(__dirname,'..');
 const repositoryOnly=process.argv[2]==='--repository-only';
 const upstream=repositoryOnly?repo:path.resolve(repo,process.argv[2]||'.');
@@ -13,10 +14,15 @@ if(repositoryOnly){
 }else{
  for(const dir of ['js','assets'])fs.cpSync(path.join(upstream,dir),path.join(out,dir),{recursive:true});
 }
+// Unpack the default poses as individual PNGs at their public sprite paths.
+const poses=path.join(repo,'assets','pose-packs');
+for(const pack of fs.readdirSync(poses).filter(file=>/^part-\d+\.tar\.gz$/.test(file)).sort()){
+ execFileSync('tar',['-xzf',path.join(poses,pack),'-C',out]);
+}
 fs.cpSync(__dirname,path.join(out,'helpful_tools'),{recursive:true,filter:s=>!['hosting','swarm_simulator'].includes(path.basename(s))});
 if(repositoryOnly){
- // Game logic stays in the wiki's pinned reference files. Only sprite images
- // are loaded by visitors from the game's public asset host.
+ // Full sprite sheets come from the game's public asset host.
+ // The wiki publishes the standalone default poses unpacked above.
  const portraits=['wiki-data.js','events.js','finder-ui.js','game-reference/js/core/sprites.js'];
  for(const name of portraits){
   const file=path.join(out,'helpful_tools',name);
