@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
+const vm=require('node:vm');
 const repo=path.resolve(__dirname,'..');
 const repositoryOnly=process.argv[2]==='--repository-only';
 const upstream=repositoryOnly?repo:path.resolve(repo,process.argv[2]||'.');
@@ -8,9 +9,8 @@ const out=process.argv[3]?path.resolve(process.argv[3]):path.join(repo,'_site');
 if(fs.existsSync(out))throw Error('_site already exists; use a fresh build directory.');
 fs.mkdirSync(out);
 if(repositoryOnly){
- const sprite='assets/pokemon/25/Walk.png';
- fs.mkdirSync(path.dirname(path.join(out,sprite)),{recursive:true});
- fs.copyFileSync(path.join(repo,sprite),path.join(out,sprite));
+ const sheets=process.env.WIKI_SPRITE_ROOT || path.join(repo,'.wiki-sheets');
+ fs.cpSync(sheets,path.join(out,'assets','pokemon'),{recursive:true});
 }else{
  for(const dir of ['js','assets'])fs.cpSync(path.join(upstream,dir),path.join(out,dir),{recursive:true});
 }
@@ -27,14 +27,38 @@ const archive=Buffer.concat(packs.map(file=>fs.readFileSync(path.join(release,fi
 fs.mkdirSync(wiki);
 execFileSync('tar',['-xzf','-','-C',wiki],{input:archive});
 if(repositoryOnly){
- // Full sprite sheets come from the game's public asset host.
- // The wiki publishes the standalone default poses unpacked above.
+ // These older renderers use the game's public asset host.
  const portraits=['wiki-data.js','events.js','finder-ui.js','game-reference/js/core/sprites.js'];
  for(const name of portraits){
   const file=path.join(out,'helpful_tools',name);
   const src=fs.readFileSync(file,'utf8');
   fs.writeFileSync(file,src.replace(/(?:\.\.\/)?assets\/pokemon\//g,'https://pokesurvivor.com/assets/pokemon/'));
  }
+ // Use hosted sheets only when present and sized for the portrait layout.
+ for(const [name,global] of [['november-portraits.js','NovemberPortraits'],['november-forms.js','NovemberForms']]){
+  const file=path.join(wiki,name);
+  const context={window:{}};
+  vm.runInNewContext(fs.readFileSync(file,'utf8'),context);
+  const data=context.window[global];
+  for(const pair of Object.values(data.portraits || data)){
+   for(const sheet of pair){
+    if(!sheet)continue;
+    const src=sheet.src.split('?')[0];
+    if(!src.startsWith('assets/pokemon/'))continue;
+    const sprite=path.join(out,src);
+    const png=fs.existsSync(sprite)?fs.readFileSync(sprite):null;
+    sheet.local=Boolean(png?.length>=24&&png.readUInt32BE(16)===sheet.w*sheet.n&&png.readUInt32BE(20)===sheet.h*sheet.r);
+   }
+  }
+  fs.writeFileSync(file,`'use strict';\nwindow.${global}=${JSON.stringify(data)};\n`);
+ }
+ const runtime=path.join(wiki,'november-preview-runtime.js');
+ const src=fs.readFileSync(runtime,'utf8');
+ fs.writeFileSync(runtime,src.replace(/(window\.NovemberLocalSheets=)(\[[^\n]*\]);/,(_,start,list)=>{
+  return start+JSON.stringify(JSON.parse(list).filter(file=>fs.existsSync(path.join(out,file))))+';';
+ }));
+ const worker=path.join(wiki,'sw.js');
+ fs.writeFileSync(worker,fs.readFileSync(worker,'utf8').replace('pokesurvivor-wiki-v31','pokesurvivor-wiki-v32'));
 }
 require(path.join(wiki,'navigation.cjs')).apply(wiki);
 require(path.join(wiki,'build-reference-data.cjs')).build(upstream,wiki);

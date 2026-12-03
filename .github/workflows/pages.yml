@@ -21,6 +21,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/cache@v4
+        with:
+          path: .wiki-sheets
+          key: wiki-sheets-${{ hashFiles('helpful_tools/sprite-sheet-folders.txt', 'helpful_tools/restore-sprite-sheets.cjs') }}
+      - name: Restore original sprite sheets
+        run: node helpful_tools/restore-sprite-sheets.cjs
       - name: Build wiki and check links
         run: node helpful_tools/build-site.cjs --repository-only
       - uses: actions/configure-pages@v5
